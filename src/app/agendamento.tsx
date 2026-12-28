@@ -11,10 +11,10 @@ import {
   WHATSAPP_STUDIO,
 } from "../constants/studio";
 import { mascararTelefone } from "../utils/mascaras";
+import { horariosPorPeriodo, type Periodo } from "../data/horarios";
 import { CampoData, formatarData } from "../components/CampoData";
 
-const periods = ["Manhã", "Tarde", "Noite"] as const;
-type Periodo = (typeof periods)[number];
+const periods = Object.keys(horariosPorPeriodo) as Periodo[];
 
 export default function AgendamentoScreen() {
   const router = useRouter();
@@ -24,6 +24,7 @@ export default function AgendamentoScreen() {
   const [telefone, setTelefone] = useState("");
   const [data, setData] = useState<Date | null>(null);
   const [periodo, setPeriodo] = useState<Periodo | "">("");
+  const [horario, setHorario] = useState("");
   const [observacoes, setObservacoes] = useState("");
   const [erro, setErro] = useState("");
 
@@ -63,6 +64,11 @@ export default function AgendamentoScreen() {
       return;
     }
 
+    if (!horario) {
+      setErro("Selecione o horário preferido.");
+      return;
+    }
+
     if (!/^\d{12,13}$/.test(WHATSAPP_STUDIO)) {
       setErro(
         "O WhatsApp do Studio ainda não foi configurado no app. Avise a equipe pelo Instagram " +
@@ -80,6 +86,7 @@ export default function AgendamentoScreen() {
       `WhatsApp: ${telefone}`,
       `Data desejada: ${formatarData(data)}`,
       `Período: ${periodo}`,
+      `Horário preferido: ${horario}`,
       observacoes.trim() ? `Observações: ${observacoes.trim()}` : "",
     ]
       .filter(Boolean)
@@ -161,7 +168,7 @@ export default function AgendamentoScreen() {
             return (
               <Pressable
                 key={item}
-                onPress={() => setPeriodo(item)}
+                onPress={() => { setPeriodo(item); setHorario(""); }}
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
                 accessibilityLabel={`Período ${item}`}
@@ -176,6 +183,38 @@ export default function AgendamentoScreen() {
             );
           })}
         </View>
+
+        {periodo !== "" && (
+          <>
+            <Text className="mb-3 mt-5 font-semibold text-secondary">
+              Horário preferido
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {horariosPorPeriodo[periodo].map((item) => {
+                const selected = horario === item;
+                return (
+                  <Pressable
+                    key={item}
+                    onPress={() => setHorario(item)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={`Horário ${item}`}
+                    className={`rounded-xl border px-4 py-3 ${
+                      selected
+                        ? "border-primary bg-[#F5EBDD]"
+                        : "border-border bg-white"
+                    }`}
+                  >
+                    <Text className="font-medium text-secondary">{item}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text className="mt-3 text-xs text-muted">
+              O horário é uma preferência. A confirmação é feita pelo Studio.
+            </Text>
+          </>
+        )}
 
         <CampoFormulario
           label="Observações (opcional)"
