@@ -9,7 +9,8 @@ import {
   NOME_STUDIO,
   WHATSAPP_STUDIO,
 } from "../constants/studio";
-import { mascararData, mascararTelefone } from "../utils/mascaras";
+import { mascararTelefone } from "../utils/mascaras";
+import { CampoData, formatarData } from "../components/CampoData";
 
 const periods = ["Manhã", "Tarde", "Noite"] as const;
 type Periodo = (typeof periods)[number];
@@ -20,7 +21,7 @@ export default function AgendamentoScreen() {
 
   const [nome, setNome] = useState("");
   const [telefone, setTelefone] = useState("");
-  const [data, setData] = useState("");
+  const [data, setData] = useState<Date | null>(null);
   const [periodo, setPeriodo] = useState<Periodo | "">("");
   const [observacoes, setObservacoes] = useState("");
   const [erro, setErro] = useState("");
@@ -39,26 +40,8 @@ export default function AgendamentoScreen() {
       return;
     }
 
-    const resultadoData = data.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    if (!resultadoData) {
-      setErro("Use o formato de data DD/MM/AAAA.");
-      return;
-    }
-
-    const dia = Number(resultadoData[1]);
-    const mes = Number(resultadoData[2]);
-    const ano = Number(resultadoData[3]);
-    const dataEscolhida = new Date(ano, mes - 1, dia);
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-
-    const dataValida =
-      dataEscolhida.getFullYear() === ano &&
-      dataEscolhida.getMonth() === mes - 1 &&
-      dataEscolhida.getDate() === dia;
-
-    if (!dataValida || dataEscolhida < hoje) {
-      setErro("Informe uma data válida, a partir de hoje.");
+    if (!data) {
+      setErro("Escolha a data desejada.");
       return;
     }
 
@@ -82,7 +65,7 @@ export default function AgendamentoScreen() {
       `Serviço: ${servico || "Não informado"}`,
       `Nome: ${nome.trim()}`,
       `WhatsApp: ${telefone}`,
-      `Data desejada: ${data}`,
+      `Data desejada: ${formatarData(data)}`,
       `Período: ${periodo}`,
       observacoes.trim() ? `Observações: ${observacoes.trim()}` : "",
     ]
@@ -148,14 +131,7 @@ export default function AgendamentoScreen() {
           accessibilityLabel="WhatsApp com DDD"
         />
 
-        <CampoFormulario
-          label="Data desejada"
-          value={data}
-          onChangeText={(valor) => setData(mascararData(valor))}
-          placeholder="DD/MM/AAAA"
-          keyboardType="number-pad"
-          accessibilityLabel="Data desejada, dia mês e ano"
-        />
+        <CampoData label="Data desejada" valor={data} onChange={setData} />
 
         <Text className="mb-3 mt-5 font-semibold text-secondary">
           Período preferido
