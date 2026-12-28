@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { CabecalhoStudio } from "../components/CabecalhoStudio";
 import { CampoFormulario } from "../components/CampoFormulario";
@@ -25,6 +26,18 @@ export default function AgendamentoScreen() {
   const [periodo, setPeriodo] = useState<Periodo | "">("");
   const [observacoes, setObservacoes] = useState("");
   const [erro, setErro] = useState("");
+
+  // Recupera nome e WhatsApp salvos no aparelho para não preencher de novo.
+  useEffect(() => {
+    AsyncStorage.getItem("@studio-nalia:cliente")
+      .then((salvo) => {
+        if (!salvo) return;
+        const cliente = JSON.parse(salvo) as { nome?: string; telefone?: string };
+        if (cliente.nome) setNome(cliente.nome);
+        if (cliente.telefone) setTelefone(cliente.telefone);
+      })
+      .catch(() => {});
+  }, []);
 
   async function handleSubmit() {
     setErro("");
@@ -73,6 +86,12 @@ export default function AgendamentoScreen() {
       .join("\n");
 
     const url = `https://wa.me/${WHATSAPP_STUDIO}?text=${encodeURIComponent(mensagem)}`;
+
+    // Salva os dados no aparelho para o próximo agendamento.
+    AsyncStorage.setItem(
+      "@studio-nalia:cliente",
+      JSON.stringify({ nome: nome.trim(), telefone }),
+    ).catch(() => {});
 
     try {
       await Linking.openURL(url);
