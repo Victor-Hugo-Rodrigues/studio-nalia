@@ -1,40 +1,18 @@
 import { useState } from "react";
-import {
-  Linking,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
+import { CabecalhoStudio } from "../components/CabecalhoStudio";
+import { CampoFormulario } from "../components/CampoFormulario";
 import {
   INSTAGRAM_STUDIO,
   NOME_STUDIO,
-  SLOGAN_STUDIO,
   WHATSAPP_STUDIO,
 } from "../constants/studio";
+import { mascararData, mascararTelefone } from "../utils/mascaras";
 
 const periods = ["Manhã", "Tarde", "Noite"] as const;
 type Periodo = (typeof periods)[number];
-
-function mascararTelefone(valor: string) {
-  const digitos = valor.replace(/\D/g, "").slice(0, 11);
-  if (digitos.length <= 2) return digitos;
-  if (digitos.length <= 6) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
-  if (digitos.length <= 10) {
-    return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
-  }
-  return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
-}
-
-function mascararData(valor: string) {
-  const digitos = valor.replace(/\D/g, "").slice(0, 8);
-  if (digitos.length <= 2) return digitos;
-  if (digitos.length <= 4) return `${digitos.slice(0, 2)}/${digitos.slice(2)}`;
-  return `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}/${digitos.slice(4)}`;
-}
 
 export default function AgendamentoScreen() {
   const router = useRouter();
@@ -120,10 +98,6 @@ export default function AgendamentoScreen() {
     }
   }
 
-  const inputClass =
-    "rounded-xl border border-border bg-white px-4 py-4 text-foreground";
-  const labelClass = "mb-2 mt-5 font-semibold text-secondary";
-
   return (
     <ScrollView
       className="flex-1 bg-background"
@@ -140,13 +114,7 @@ export default function AgendamentoScreen() {
           <Text className="text-base font-medium text-[#9A7953]">← Voltar</Text>
         </Pressable>
 
-        <View className="mb-8 items-center">
-          <Text className="text-4xl font-semibold text-primary">NS</Text>
-          <Text className="mt-2 text-xl font-semibold text-foreground">
-            {NOME_STUDIO}
-          </Text>
-          <Text className="mt-2 text-sm text-muted">{SLOGAN_STUDIO}</Text>
-        </View>
+        <CabecalhoStudio />
 
         <Text className="text-3xl font-bold text-foreground">Seus dados</Text>
         <Text className="mt-2 text-base text-muted">
@@ -160,41 +128,33 @@ export default function AgendamentoScreen() {
           </Text>
         </View>
 
-        <Text className="mb-2 mt-7 font-semibold text-secondary">
-          Nome completo
-        </Text>
-        <TextInput
+        <CampoFormulario
+          label="Nome completo"
+          espacamento="primeiro"
           value={nome}
           onChangeText={setNome}
           placeholder="Digite seu nome"
-          placeholderTextColor="#767676"
           autoCapitalize="words"
           autoComplete="name"
-          accessibilityLabel="Nome completo"
-          className={inputClass}
         />
 
-        <Text className={labelClass}>WhatsApp</Text>
-        <TextInput
+        <CampoFormulario
+          label="WhatsApp"
           value={telefone}
           onChangeText={(valor) => setTelefone(mascararTelefone(valor))}
           placeholder="(34) 99999-9999"
-          placeholderTextColor="#767676"
           keyboardType="phone-pad"
           autoComplete="tel"
           accessibilityLabel="WhatsApp com DDD"
-          className={inputClass}
         />
 
-        <Text className={labelClass}>Data desejada</Text>
-        <TextInput
+        <CampoFormulario
+          label="Data desejada"
           value={data}
           onChangeText={(valor) => setData(mascararData(valor))}
           placeholder="DD/MM/AAAA"
-          placeholderTextColor="#767676"
           keyboardType="number-pad"
           accessibilityLabel="Data desejada, dia mês e ano"
-          className={inputClass}
         />
 
         <Text className="mb-3 mt-5 font-semibold text-secondary">
@@ -222,16 +182,13 @@ export default function AgendamentoScreen() {
           })}
         </View>
 
-        <Text className={labelClass}>Observações (opcional)</Text>
-        <TextInput
+        <CampoFormulario
+          label="Observações (opcional)"
           value={observacoes}
           onChangeText={setObservacoes}
           placeholder="Conte algo que precisamos saber..."
-          placeholderTextColor="#767676"
           multiline
           textAlignVertical="top"
-          accessibilityLabel="Observações"
-          className={`${inputClass} min-h-28`}
         />
 
         {erro !== "" && (

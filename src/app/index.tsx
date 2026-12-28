@@ -2,11 +2,8 @@ import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { servicos } from "../data/servicos";
-import {
-  INSTAGRAM_STUDIO,
-  NOME_STUDIO,
-  SLOGAN_STUDIO,
-} from "../constants/studio";
+import { INSTAGRAM_STUDIO } from "../constants/studio";
+import { CabecalhoStudio } from "../components/CabecalhoStudio";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -14,13 +11,7 @@ export default function HomeScreen() {
   return (
     <ScrollView className="flex-1 bg-background">
       <View className="px-6 pb-12 pt-14">
-        <View className="mb-10 items-center">
-          <Text className="text-5xl font-semibold text-primary">NS</Text>
-          <Text className="mt-2 text-2xl font-semibold text-foreground">
-            {NOME_STUDIO}
-          </Text>
-          <Text className="mt-2 text-sm text-muted">{SLOGAN_STUDIO}</Text>
-        </View>
+        <CabecalhoStudio tamanho="grande" />
 
         <Text className="text-3xl font-bold text-foreground">
           Nossos serviços
